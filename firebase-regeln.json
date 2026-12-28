@@ -34,7 +34,6 @@
             "place": { ".validate": "newData.isString() && newData.val().length <= 160" },
             "url": { ".validate": "newData.isString() && newData.val().length <= 1000" },
             "note": { ".validate": "newData.isString() && newData.val().length <= 1000" },
-            "going": { "$uid": { ".validate": "newData.isString() && newData.val().length <= 40" } },
             "$other": { ".validate": false }
           }
         },
@@ -49,6 +48,17 @@
             "url": { ".validate": "newData.isString() && newData.val().length <= 1000" },
             "note": { ".validate": "newData.isString() && newData.val().length <= 1000" },
             "$other": { ".validate": false }
+          }
+        },
+        "rsvp": {
+          "$event": {
+            "$uid": {
+              ".write": "auth != null && auth.uid === $uid && root.child('codes').child($code).val() === true",
+              ".validate": "newData.hasChildren(['name', 'ok'])",
+              "name": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 40" },
+              "ok": { ".validate": "newData.isBoolean()" },
+              "$other": { ".validate": false }
+            }
           }
         },
         "stars": {

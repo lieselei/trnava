@@ -35,6 +35,7 @@ App öffnen, Namen und Code eingeben, dann oben auf den eigenen Namen tippen: **
 ## Gut zu wissen
 
 - Alle mit dem Code sehen alles und können Termine und Treffpunkte ändern oder löschen. Nachrichten löscht nur, wer sie geschrieben hat.
+- Farben im Kalender: Uni ist gelb. Freizeit ist grün, sobald man zugesagt hat, sonst grau. Kulturtipps sind ausgegraut und werden grün, wenn man selbst teilnimmt.
 - Es gibt keine Push-Nachrichten. Neue Nachrichten zeigt die Zahl beim Chat, solange die App offen ist. Für Dringendes besser anrufen.
 - Der Chat zeigt die letzten 300 Nachrichten.
 - Die Anmeldung hängt am Gerät und Browser. Wer den Browserspeicher löscht, meldet sich mit dem Code neu an und kann alte eigene Nachrichten nicht mehr löschen.
@@ -43,6 +44,6 @@ App öffnen, Namen und Code eingeben, dann oben auf den eigenen Namen tippen: **
 
 ## Inhalte ändern
 
-Lokale, Tipps und Veranstaltungen stehen in [`data.js`](data.js), ein Eintrag pro Zeile. Sie stammen aus einer Online-Recherche vom 28. Dezember 2026 und sind nicht vor Ort geprüft.
+Uni-Termine (`uni`), Lokale, Tipps und Veranstaltungen stehen in [`data.js`](data.js), ein Eintrag pro Zeile. Sie stammen aus einer Online-Recherche vom 28. Dezember 2026 und sind nicht vor Ort geprüft.
 
 Mitgeliefert: Firebase JS SDK 11.10.0 (Apache-2.0), Schriften Gabarito und Figtree (SIL Open Font License).

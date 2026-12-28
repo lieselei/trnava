@@ -1,5 +1,5 @@
 // Netz zuerst, Kopie als Reserve: So ist der Reiseführer auch offline da.
-const CACHE = "trnava-1";
+const CACHE = "trnava-2";
 const FILES = ["./", "style.css", "config.js", "data.js", "app.js", "icon.svg", "manifest.webmanifest", "vendor/firebase-app-compat.js", "vendor/firebase-auth-compat.js", "vendor/firebase-database-compat.js",
   "fonts/gabarito-latin-wght-normal.woff2", "fonts/gabarito-latin-ext-wght-normal.woff2", "fonts/figtree-latin-wght-normal.woff2", "fonts/figtree-latin-ext-wght-normal.woff2"];
 self.addEventListener("install", e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); });

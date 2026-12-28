@@ -39,7 +39,7 @@ const mapButtons = (q, url) => {
 };
 
 /* ---------- Speicher: Firebase oder nur dieses Gerät ---------- */
-const EMPTY = { members: {}, messages: {}, events: {}, places: {}, stars: {} };
+const EMPTY = { members: {}, messages: {}, events: {}, places: {}, stars: {}, rsvp: {} };
 const online = !!window.FIREBASE_CONFIG;
 let S = structuredClone(EMPTY), me = null, store = null, connected = !online;
 let ghost = false; // true: gespeicherte Kopie sichtbar, noch keine Verbindung
@@ -78,7 +78,7 @@ const cloudStore = async code => {
     watch(root.child("members"), s => { clearTimeout(timer); S.members = s.val() || {}; ok(); renderAll(); },
       e => { clearTimeout(timer); no(e); });
   }).catch(e => { subs.forEach(r => r.off()); throw e; });
-  for (const k of ["events", "places", "stars", "messages"]) {
+  for (const k of ["events", "places", "stars", "rsvp", "messages"]) {
     const ref = k === "messages" ? root.child(k).orderByChild("ts").limitToLast(300) : root.child(k);
     watch(ref, s => { S[k] = s.val() || {}; LS.set("cache", { code, S }); renderAll(); }, () => toast("Kein Zugriff auf die Gruppe."));
   }
@@ -137,6 +137,8 @@ $("btn-invite").onclick = async () => {
   try { await navigator.clipboard.writeText(link); toast("Link kopiert. Er enthält den Gruppencode, also nur an die Gruppe schicken."); }
   catch { toast(link); }
 };
+// Noch einmal auf dieselbe Antwort tippen nimmt sie zurück.
+const answer = (id, ok) => { if (needGroup()) return act(store.set(`rsvp/${id}/${store.uid}`, myAnswer(id) === ok ? null : { name: me.name, ok })); };
 const needGroup = () => { if (store) return true; openJoin(); return false; };
 const act = async p => { try { await p; return true; } catch { toast("Nicht gespeichert. Bitte noch einmal versuchen."); return false; } };
 
@@ -154,17 +156,29 @@ function known(name) {
   const g = guide().find(x => x.name.toLowerCase() === n);
   return g ? { q: guideQuery(g) } : { q: inTown(name.trim()) };
 }
-function eventHTML(e) {
-  const k = known(e.place), going = Object.values(e.going || {}), mine = store && e.going?.[store.uid];
-  return `<article class="item"><h3>${e.time ? `<span>${esc(e.time)}</span> ` : ""}${esc(e.title)}</h3>
-  ${e.place ? `<p>${esc(e.place)}</p>` : ""}${e.note ? `<p>${esc(e.note)}</p>` : ""}
-  <p class="meta">${going.length ? "Dabei: " + esc(going.join(", ")) : "Noch niemand zugesagt"}</p>
-  <div class="row"><button type="button" data-act="going" data-id="${esc(e.id)}" aria-pressed="${!!mine}">${mine ? "Ich bin dabei" : "Dabei sein"}</button>${mapButtons(mapsLink(e.url) ? "" : k?.q, e.url || k?.url)}
-  <button type="button" class="quiet" data-act="edit-event" data-id="${esc(e.id)}">Ändern</button><button type="button" class="quiet" data-act="ics" data-id="${esc(e.id)}">In meinen Kalender</button></div></article>`;
+/* Drei Arten von Terminen: uni (gelb), gruppe (grün, wenn man teilnimmt, sonst grau), tipp (ausgegraut) */
+const uni = () => D.uni.map(e => ({ ...e, kind: "uni" }));
+const agenda = () => [...uni(), ...events().map(e => ({ ...e, kind: "gruppe" }))].sort((a, b) => (a.date + (a.time || "99")).localeCompare(b.date + (b.time || "99")));
+const answers = id => {
+  const old = Object.entries(S.events[id]?.going || {}).map(([u, name]) => [u, { name, ok: true }]);
+  return { ...Object.fromEntries(old), ...S.rsvp[id] };
+};
+const myAnswer = id => store ? answers(id)[store.uid]?.ok : undefined;
+function rsvpHTML(id) {
+  const all = Object.values(answers(id)), names = ok => all.filter(x => x.ok === ok).map(x => x.name).join(", "), mine = myAnswer(id);
+  return `${names(true) ? `<p class="meta">Dabei: ${esc(names(true))}</p>` : ""}${names(false) ? `<p class="meta">Nicht dabei: ${esc(names(false))}</p>` : ""}
+  <div class="row rsvp"><button type="button" data-act="yes" data-id="${esc(id)}" aria-pressed="${mine === true}">Ich nehme teil</button><button type="button" data-act="no" data-id="${esc(id)}" aria-pressed="${mine === false}">Ich nehme nicht teil</button></div>`;
 }
-const townOn = d => D.events.filter(e => e.bis ? e.datum <= d && d <= e.bis : e.datum === d);
-const townHTML = (e, d) => `<div class="town"><h3>${e.zeit ? esc(e.zeit) + " " : ""}${esc(e.titel)}</h3><p>${esc(e.ort)}${e.preis ? ", " + esc(e.preis) : ""}</p><p>${esc(e.text)}</p>
-  ${e.unsicher ? `<p class="warn">Termin bitte vorher prüfen.</p>` : ""}<div class="row">${e.web ? ext(e.web, "Infos") : ""}${ext(search(inTown(e.ort)), "Google Maps")}<button type="button" class="quiet" data-act="from-town" data-id="${esc(e.id)}" data-day="${d}">Für die Gruppe eintragen</button></div></div>`;
+const look = (kind, id) => kind === "uni" ? "uni" : myAnswer(id) ? "yes" : kind === "tipp" ? "tip" : "grey";
+const LABEL = { uni: "Uni", gruppe: "Freizeit", tipp: "Kulturtipp" };
+function eventHTML(e) {
+  const k = e.maps ? { q: e.maps } : known(e.place);
+  return `<article class="ev ${look(e.kind, e.id)}"><p class="kind">${LABEL[e.kind]}</p><h3>${e.time ? esc(e.time) + " " : ""}${esc(e.title)}</h3>
+  ${e.place ? `<p>${esc(e.place)}</p>` : ""}${e.note ? `<p>${esc(e.note)}</p>` : ""}${rsvpHTML(e.id)}
+  <div class="row">${mapButtons(mapsLink(e.url) ? "" : k?.q, e.url || k?.url)}${e.kind === "gruppe" ? `<button type="button" class="quiet" data-act="edit-event" data-id="${esc(e.id)}">Ändern</button>` : ""}<button type="button" class="quiet" data-act="ics" data-id="${esc(e.id)}">In meinen Kalender</button></div></article>`;
+}
+const townHTML = (e, d) => `<article class="ev ${e.bis ? "tip" : look("tipp", e.id)}"><p class="kind">${LABEL.tipp}</p><h3>${e.zeit ? esc(e.zeit) + " " : ""}${esc(e.titel)}</h3><p>${esc(e.ort)}${e.preis ? ", " + esc(e.preis) : ""}</p><p>${esc(e.text)}</p>
+  ${e.unsicher ? `<p class="warn">Termin bitte vorher prüfen.</p>` : ""}${e.bis ? "" : rsvpHTML(e.id)}<div class="row">${e.web ? ext(e.web, "Infos") : ""}${ext(search(inTown(e.ort)), "Google Maps")}<button type="button" class="quiet" data-act="from-town" data-id="${esc(e.id)}" data-day="${d}">Für die Gruppe eintragen</button></div></article>`;
 const join1 = `<div class="empty"><p>Hier siehst du, was die Gruppe einträgt.</p><button type="button" data-act="join">Zur Gruppe</button></div>`;
 
 function renderStatus() {
@@ -175,16 +189,16 @@ function renderToday() {
   const t = today(), n = Math.round((day(START) - day(t)) / 864e5);
   $("count").textContent = n > 1 ? `Noch ${n} Tage` : n === 1 ? "Morgen geht’s los" : t <= END ? `Tag ${1 - n} von 10` : "Schön war’s in Trnava";
   const now = new Date(), hm = pad(now.getHours()) + ":" + pad(now.getMinutes());
-  const next = events().filter(e => e.date > t || (e.date === t && (!e.time || e.time >= hm))).slice(0, 4);
-  $("next").innerHTML = !store && !ghost ? join1 : next.length ? next.map((e, i) => (i && next[i - 1].date === e.date ? "" : `<p class="meta rate">${e.date === t ? "Heute" : longDay(e.date)}</p>`) + eventHTML(e)).join("")
-    : `<div class="empty">Noch nichts geplant. Trag den ersten Termin ein, zum Beispiel die gemeinsame Anreise.</div>`;
+  const next = agenda().filter(e => e.date > t || (e.date === t && (!e.time || e.time >= hm))).slice(0, 4);
+  $("next").innerHTML = next.length ? next.map((e, i) => (i && next[i - 1].date === e.date ? "" : `<p class="meta rate">${e.date === t ? "Heute" : longDay(e.date)}</p>`) + eventHTML(e)).join("") + (!store && !ghost ? join1 : "")
+    : `<div class="empty">Nichts mehr geplant.</div>`;
   const from = t < START ? START : t;
   const town = D.events.filter(e => (e.bis || e.datum) >= from).sort((a, b) => a.datum.localeCompare(b.datum));
   const dated = town.filter(e => !e.bis).slice(0, 4);
   $("city").innerHTML = (dated.length ? dated : town.slice(0, 3)).map(e => `<p class="meta rate">${longDay(e.datum < from ? from : e.datum)}</p>` + townHTML(e, e.datum < from ? from : e.datum)).join("") || `<p class="dim">Keine weiteren Termine bekannt.</p>`;
 }
 function renderDays() {
-  const ev = events(), set = new Set(ev.map(e => e.date)), t = today(), city = $("show-city").checked;
+  const ev = agenda(), set = new Set(ev.map(e => e.date)), t = today(), city = $("show-city").checked;
   for (let d = START; d <= END; d = addDays(d, 1)) set.add(d);
   const running = D.events.filter(e => e.bis);
   const long = (city && running.length ? `<h2>Läuft länger</h2>` + running.map(e => { const d = e.datum > START ? e.datum : START; return townHTML({ ...e, zeit: null, text: e.text + ` Bis ${day(e.bis).toLocaleDateString("de-AT", { day: "numeric", month: "long" })}.` }, d); }).join("") : "");
@@ -299,9 +313,10 @@ async function saveForm(kind, dlg, err, v, urlRaw) {
   v.url = url;
   for (const k in v) if (!v[k]) v[k] = null;
   const id = editing;
-  if (!id) { Object.assign(v, { uid: store.uid, by: me.name }); for (const k in v) if (v[k] === null) delete v[k]; if (kind === "events") v.going = { [store.uid]: me.name }; }
+  if (!id) { Object.assign(v, { uid: store.uid, by: me.name }); for (const k in v) if (v[k] === null) delete v[k]; }
   $(dlg).close();
-  await act(id ? store.update(kind + "/" + id, v) : store.set(kind + "/" + store.key(), v));
+  const key = id || store.key();
+  if (await act(id ? store.update(kind + "/" + id, v) : store.set(kind + "/" + key, v)) && !id && kind === "events") answer(key, true);
 }
 $("event-form").onsubmit = e => { e.preventDefault(); const f = k => $("e-" + k).value.trim(); if (!f("title")) return $("e-err").textContent = "Bitte eintragen, was ihr vorhabt."; saveForm("events", "dlg-event", "e-err", { title: f("title"), date: f("date"), time: f("time"), place: f("place"), note: f("note") }, f("url")); };
 $("place-form").onsubmit = e => { e.preventDefault(); const f = k => $("p-" + k).value.trim(); if (!f("name")) return $("p-err").textContent = "Bitte einen Namen eintragen."; saveForm("places", "dlg-place", "p-err", { name: f("name"), address: f("address"), note: f("note") }, f("url")); };
@@ -324,9 +339,9 @@ $("chat-text").onkeydown = e => { if (e.key === "Enter" && !e.shiftKey && !e.isC
 
 function ics(e) {
   const t = s => String(s || "").replace(/\\/g, "\\\\").replace(/\r?\n/g, "\\n").replace(/([,;])/g, "\\$1"), d = e.date.replace(/-/g, "");
-  const k = known(e.place), link = mapsLink(e.url) || mapsLink(k?.url) || (k?.q ? search(k.q) : "");
+  const k = e.maps ? { q: e.maps } : known(e.place), link = mapsLink(e.url) || mapsLink(k?.url) || (k?.q ? search(k.q) : "");
   const txt = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Trnava gemeinsam//DE", "BEGIN:VEVENT", "UID:" + e.id + "@trnava-gemeinsam", "DTSTAMP:" + new Date().toISOString().replace(/[-:]|\.\d+/g, ""),
-    ...(e.time ? [`DTSTART:${d}T${e.time.replace(":", "")}00`, "DURATION:PT1H"] : ["DTSTART;VALUE=DATE:" + d]), "SUMMARY:" + t(e.title), "LOCATION:" + t(e.place), "DESCRIPTION:" + t([e.note, link].filter(Boolean).join("\n")), "END:VEVENT", "END:VCALENDAR", ""].join("\r\n");
+    ...(e.time ? [`DTSTART:${d}T${e.time.replace(":", "")}00`, ...(e.kind === "uni" ? [] : ["DURATION:PT1H"])] : ["DTSTART;VALUE=DATE:" + d]), "SUMMARY:" + t(e.title), "LOCATION:" + t(e.place), "DESCRIPTION:" + t([e.note, link].filter(Boolean).join("\n")), "END:VEVENT", "END:VCALENDAR", ""].join("\r\n");
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([txt], { type: "text/calendar" })); a.download = "termin.ics"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 6e4);
 }
 
@@ -343,9 +358,10 @@ document.addEventListener("click", e => {
     "edit-place": () => openPlace(S.places[id], id),
     meet: () => openEvent({ title: "Treffen", place: name }),
     "from-town": () => { const t = D.events.find(x => x.id === id); openEvent({ title: t.titel.slice(0, 100), date: b.dataset.day, time: t.zeit, place: t.ort }); },
-    going: () => toggle(`events/${id}/going`),
+    yes: () => answer(id, true),
+    no: () => answer(id, false),
     star: () => toggle("stars/" + id),
-    ics: () => ics(events().find(x => x.id === id)),
+    ics: () => ics(agenda().find(x => x.id === id)),
     "del-msg": () => { if (armed === id) { armed = null; act(store.set("messages/" + id, null)); } else { armed = id; renderChat(); } }
   })[b.dataset.act]?.();
 });
