@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="de-AT">
+<head>
+<meta charset="utf-8">
+<title>Trnava gemeinsam</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Kalender, Treffpunkte, Chat und Reiseführer für unseren Aufenthalt in Trnava, 10. bis 19. Jänner 2027.">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0e5265">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#heute">Trnava</a>
+  <span id="status" role="status"></span>
+  <button id="btn-profile" type="button" class="quiet">Gruppe</button>
+</header>
+
+<main>
+<section id="heute" class="view">
+  <div class="hero">
+    <svg viewBox="0 0 900 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0e5265"/><stop offset=".62" stop-color="#5f9ea0"/><stop offset="1" stop-color="#ffc9ad"/></linearGradient>
+        <linearGradient id="dome" x1="0" x2="1"><stop offset="0" stop-color="#8fc4b7"/><stop offset="1" stop-color="#3f7f7c"/></linearGradient>
+      </defs>
+      <rect width="900" height="420" fill="url(#sky)"/>
+      <path d="M0 300Q120 235 260 285T520 262T900 292V420H0Z" fill="#a9c9c4" opacity=".65"/>
+      <!-- Dom St. Nikolaus -->
+      <g>
+        <path d="M585 270 640 215h110l45 55v120H585Z" fill="#9c4a3c"/><path d="M585 270 640 215h110l45 55Z" fill="#fff"/>
+        <path d="M520 165h56v225h-56Z" fill="#fbe3d2"/><path d="M553 165h23v225h-23Z" fill="#dba993"/>
+        <path d="M608 165h56v225h-56Z" fill="#fbe3d2"/><path d="M641 165h23v225h-23Z" fill="#dba993"/>
+        <path id="on" d="M516 166c0-26 14-24 18-42 2-10 10-14 14-32 4 18 12 22 14 32 4 18 18 16 18 42Z" fill="url(#dome)"/><use href="#on" x="88"/>
+        <path d="M546 72h4v22h-4zM634 72h4v22h-4z" fill="#ffd36b"/>
+        <path d="M541 190h13v30h-13zM541 250h13v26h-13zM629 190h13v30h-13zM629 250h13v26h-13z" fill="#0e5265"/>
+        <path d="M576 300h32v90h-32z" fill="#efc5ae"/>
+      </g>
+      <!-- Stadtturm -->
+      <g>
+        <path d="M250 150h86v240h-86Z" fill="#fff4ea"/><path d="M302 150h34v240h-34Z" fill="#e3b39d"/>
+        <path d="M238 142h110v14H238Z" fill="#fff"/><path d="M262 104h62v38h-62Z" fill="#fff4ea"/><path d="M299 104h25v38h-25Z" fill="#e3b39d"/>
+        <path d="M254 106c0-24 20-20 26-38 3-10 11-14 13-34 2 20 10 24 13 34 6 18 26 14 26 38Z" fill="url(#dome)"/>
+        <path d="M291 12h4v24h-4z" fill="#ffd36b"/>
+        <circle cx="293" cy="196" r="22" fill="#0e5265"/><circle cx="293" cy="196" r="17" fill="#fff"/><path d="M293 184v12l9 6" fill="none" stroke="#d8372a" stroke-width="3.5" stroke-linecap="round"/>
+        <path d="M284 246h16v32h-16zM284 306h16v32h-16z" fill="#ffd36b"/>
+      </g>
+      <!-- Häuser -->
+      <path d="M345 292h74v110h-74z" fill="#f2b98f"/><path d="M338 294l44-36 44 36z" fill="#fff"/><path d="M419 312h84v90h-84z" fill="#d8674f"/><path d="M412 314l49-34 49 34z" fill="#fff"/>
+      <path d="M362 314h12v18h-12zM390 314h12v18h-12zM436 332h12v18h-12zM472 332h12v18h-12z" fill="#ffe7a3"/>
+      <path d="M140 300h110v100H140z" fill="#e9d3c4"/><path d="M130 302l65-44 65 44z" fill="#fff"/><path d="M160 322h12v18h-12zM190 322h12v18h-12zM220 322h12v18h-12z" fill="#ffe7a3"/>
+      <!-- Stadtmauer -->
+      <path d="M0 345h70v-50h64v50h560v-36h66v36h140v75H0Z" fill="#a8402f"/><path d="M104 295h30v125h-30zM730 309h30v111h-30z" fill="#842f24"/>
+      <path d="M64 287h76v10H64zM688 301h78v10h-78zM0 340h70v8H0zM134 340h554v8H134zM766 340h134v8H766z" fill="#fff"/>
+      <path d="M0 398q150-20 330-6t330 0 240 2v26H0Z" fill="#fff"/>
+      <g fill="#fff" opacity=".9"><circle cx="60" cy="80" r="4"/><circle cx="150" cy="180" r="5"/><circle cx="190" cy="60" r="3"/><circle cx="400" cy="90" r="4"/><circle cx="450" cy="200" r="5"/><circle cx="700" cy="70" r="4"/><circle cx="820" cy="150" r="5"/><circle cx="760" cy="190" r="3"/><circle cx="860" cy="50" r="3"/><circle cx="480" cy="40" r="3"/><circle cx="90" cy="240" r="3"/><circle cx="840" cy="260" r="4"/></g>
+    </svg>
+    <div class="herotext"><h1 id="count">Trnava</h1><p>10. bis 19. Jänner 2027</p></div>
+  </div>
+  <div class="wrap two">
+    <div><div class="head"><h2>Als Nächstes</h2><button type="button" data-act="new-event" class="main">Termin eintragen</button></div><div id="next"></div></div>
+    <div><div class="head"><h2 id="city-h">Los in der Stadt</h2><a href="#kalender">Kalender</a></div><div id="city"></div></div>
+  </div>
+</section>
+
+<section id="kalender" class="view wrap" hidden>
+  <div class="head"><h1>Kalender</h1><button type="button" data-act="new-event" class="main">Termin eintragen</button></div>
+  <label class="check"><input type="checkbox" id="show-city" checked> Veranstaltungen in der Stadt anzeigen</label>
+  <div id="days"></div>
+</section>
+
+<section id="treffpunkte" class="view wrap" hidden>
+  <div class="head"><h1>Treffpunkte</h1><button type="button" data-act="new-place" class="main">Treffpunkt eintragen</button></div>
+  <div id="places" class="cards"></div>
+</section>
+
+<section id="chat" class="view" hidden>
+  <div id="msgs" class="wrap" role="log" aria-label="Nachrichten"></div>
+  <form id="chat-form" autocomplete="off"><div class="wrap">
+    <label class="sr" for="chat-text">Nachricht</label>
+    <textarea id="chat-text" rows="1" maxlength="2000" placeholder="Nachricht an alle"></textarea>
+    <button class="main">Senden</button></div>
+  </form>
+</section>
+
+<section id="entdecken" class="view wrap" hidden>
+  <div class="head"><h1>Entdecken</h1></div>
+  <label class="sr" for="q">Suchen</label>
+  <input id="q" type="search" placeholder="Suchen: Frühstück, vegan, Keramik …">
+  <div id="cats" class="chips scroll"></div>
+  <p id="cat-info" class="dim"></p>
+  <div id="guide" class="cards"></div>
+</section>
+</main>
+
+<nav class="tabs" aria-label="Bereiche">
+  <a href="#heute"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Heute</a>
+  <a href="#kalender"><svg viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5"/></svg>Kalender</a>
+  <a href="#treffpunkte"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.5 7-12a7 7 0 0 0-14 0c0 5.500 7 12 7 12z"/><circle cx="12" cy="9" r="2.500"/></svg>Treffpunkte</a>
+  <a href="#chat"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg>Chat<b id="unread" hidden></b></a>
+  <a href="#entdecken"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.500 8.500l-2 5-5 2 2-5z"/></svg>Entdecken</a>
+</nav>
+
+<dialog id="dlg-join"><form method="dialog" id="join-form">
+  <h2>Zur Gruppe</h2>
+  <p id="join-info"></p>
+  <label for="j-name">Dein Name</label><input id="j-name" maxlength="40" required autocomplete="given-name">
+  <div id="j-code-row"><label for="j-code">Gruppencode</label><input id="j-code" maxlength="60" autocapitalize="characters" autocomplete="off" spellcheck="false"></div>
+  <p id="join-err" class="err" role="alert"></p>
+  <div class="row"><button class="main">Speichern</button><button type="button" class="quiet" data-act="close">Nur Reiseführer ansehen</button></div>
+  <div id="join-more" hidden>
+    <h3>Dabei sind</h3><p id="members"></p>
+    <div class="row"><button type="button" id="btn-invite">Einladungslink kopieren</button><button type="button" id="btn-leave" class="quiet">Auf diesem Gerät abmelden</button></div>
+  </div>
+</form></dialog>
+
+<dialog id="dlg-event"><form method="dialog" id="event-form">
+  <h2 id="e-head">Termin eintragen</h2>
+  <label for="e-title">Was?</label><input id="e-title" maxlength="100" required>
+  <div class="half"><div><label for="e-date">Tag</label><input id="e-date" type="date" required></div><div><label for="e-time">Uhrzeit</label><input id="e-time" type="time"></div></div>
+  <label for="e-place">Wo?</label><input id="e-place" maxlength="160" list="known" placeholder="Name oder Adresse">
+  <datalist id="known"></datalist>
+  <label for="e-url">Google-Maps-Link <span class="dim">(freiwillig)</span></label><input id="e-url" inputmode="url" maxlength="1500" placeholder="In Google Maps auf Teilen tippen, hier einfügen">
+  <label for="e-note">Notiz</label><textarea id="e-note" rows="3" maxlength="1000"></textarea>
+  <p id="e-err" class="err" role="alert"></p>
+  <div class="row"><button class="main">Speichern</button><button type="button" class="quiet" data-act="close">Abbrechen</button><button type="button" id="e-del" class="danger" hidden>Löschen</button></div>
+</form></dialog>
+
+<dialog id="dlg-place"><form method="dialog" id="place-form">
+  <h2 id="p-head">Treffpunkt eintragen</h2>
+  <label for="p-name">Name</label><input id="p-name" maxlength="100" required placeholder="z. B. Unter dem Stadtturm">
+  <label for="p-address">Adresse</label><input id="p-address" maxlength="160" placeholder="Straße und Ort">
+  <label for="p-url">oder Google-Maps-Link</label><input id="p-url" inputmode="url" maxlength="1500" placeholder="In Google Maps auf Teilen tippen, hier einfügen">
+  <div class="row"><button type="button" id="p-geo">Meinen Standort übernehmen</button></div>
+  <label for="p-note">Notiz</label><textarea id="p-note" rows="2" maxlength="1000"></textarea>
+  <p id="p-err" class="err" role="alert"></p>
+  <div class="row"><button class="main">Speichern</button><button type="button" class="quiet" data-act="close">Abbrechen</button><button type="button" id="p-del" class="danger" hidden>Löschen</button></div>
+</form></dialog>
+<div id="toast" role="status"></div>
+
+<script src="config.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
